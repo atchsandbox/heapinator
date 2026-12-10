@@ -1,0 +1,17 @@
+{
+  "_comment": "Splunk versions to bake. 'build' is the official build hash used in the tarball URL. bake.py is additive; add lines freely.",
+  "versions": [
+    { "version": "9.4.0",  "build": "6b4ebe426ca6", "note": "requested" },
+    { "version": "9.4.1",  "build": "e3bdab203ac8", "note": "field build" },
+    { "version": "9.4.3",  "build": "237ebbd22314", "note": "field build" },
+    { "version": "9.4.9",  "build": "03bb451d4e07", "note": "requested" },
+    { "version": "9.4.15", "build": "ae018c4ea857", "note": "latest 9.4.x" },
+    { "version": "10.0.2", "build": "e2d18b4767e9", "note": "field build" },
+    { "version": "10.0.10","build": "c66ca3846eb8", "note": "latest 10.0.x" },
+    { "version": "10.2.0", "build": "d749cb17ea65", "note": "field build / issue first seen" },
+    { "version": "10.2.7", "build": "c0bff5b0fac3", "note": "latest 10.2.x" },
+    { "version": "10.4.0", "build": "f798d4d49089", "note": "reference capture build" },
+    { "version": "10.4.1", "build": "5a009d941268", "note": "latest 10.4.x" },
+    { "version": "10.4.2", "build": "33c3bf42cd73", "note": "latest 10.4.x" }
+  ]
+}

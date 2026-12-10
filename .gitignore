@@ -1,0 +1,10 @@
+# local-only / generated — do not commit
+.venv/
+bake/cache/
+tools/node/
+tools/out/
+__pycache__/
+*.pyc
+
+# symbol bundles ARE committed — they are the hosted payload (lazy-loaded by the UI)
+# data/symbols/*.js

@@ -1,5 +1,9 @@
 # Splunk Heap Analyzer — PLAN
 
+> **Audience:** this file is the maintainer/developer document (design, baking, testing,
+> publishing). `README.md` is the end-user guide and must stay free of implementation
+> and case details.
+
 A **purely local, zero-install** tool to analyse Splunk indexer heap dumps and turn them
 into a human-readable root-cause view (leak stack, growth charts, flamegraphs).
 
@@ -152,6 +156,28 @@ Single page, two tabs:
 
 The bake step is idempotent and additive: run it per version and commit the generated
 `data/symbols/<version>.js` + manifest entry.
+
+**Baking commands (maintainer machine):**
+
+```bash
+# one-time setup (isolated env, repo root)
+uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python pyelftools
+
+# bake one version (downloads the official tarball, extracts only bin/splunkd,
+# writes data/symbols/<version>.js and updates data/manifest.js)
+.venv/bin/python bake/bake.py bake <version>
+
+# or from an existing splunkd binary
+.venv/bin/python bake/bake.py import <version> /path/to/splunkd
+.venv/bin/python bake/bake.py symbols <version>
+
+# bake everything listed in bake/versions.json
+.venv/bin/python bake/bake.py all
+```
+
+The full `splunkd` binaries stay under `bake/cache/<version>/` (git-ignored); only the
+compact bundles (~16–38 MB each) are committed and served.
 
 ---
 

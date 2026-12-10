@@ -33,7 +33,7 @@
   function initVersions() {
     if (!versions.length) {
       ['#version', '#pstackVersion'].forEach(s => {
-        const el = $(s); if (el) el.innerHTML = '<option value="">(no symbol bundles baked)</option>';
+        const el = $(s); if (el) el.innerHTML = '<option value="">(no symbol data available)</option>';
       });
       $('#bakeHint').style.display = 'block';
       return;
@@ -65,7 +65,7 @@
     if (!version) return null;
     if (symbolCache[version]) return symbolCache[version];
     const v = versions.find(x => x.version === version);
-    if (!v) throw new Error('version not baked: ' + version);
+    if (!v) throw new Error('symbol data is not available for version: ' + version);
     setStatus('Loading symbol bundle ' + version + ' …', true);
     await loadScript(v.file);
     const bundle = window.SHA_SYMBOLS && window.SHA_SYMBOLS[version];
@@ -113,7 +113,7 @@
     };
     const td = new TextDecoder();
 
-    setStatus('Pass 1/2 — scanning ' + file.name + ' (' + kind + ') …', true);
+    setStatus('Pass 1 of 2: scanning ' + file.name + ' (' + kind + ') …', true);
     const order = [];
     await E.scanTarStream(makeStream(), (name, size) => {
       const item = { name, size, parts: [], len: 0 };
@@ -128,12 +128,12 @@
         end: () => {},
       };
     }, null, currentToken);
-    if (!order.length) throw new Error('Decompressed ' + file.name + ' but found no .heap files — is it a tar archive?');
+    if (!order.length) throw new Error('Decompressed ' + file.name + ' found no heap files. Is it a tar archive?');
     const heads = new Map(order.map(it => [it.name, td.decode(E.concatBytes(it.parts))]));
 
     const cache = new Map();
     const prepare = async (names) => {
-      setStatus('Pass 2/2 — reading ' + names.length + ' snapshot(s) …', true);
+      setStatus('Pass 2 of 2: reading ' + names.length + ' snapshot(s) …', true);
       const need = new Set(names);
       const partsMap = new Map();
       await E.scanTarStream(makeStream(), (name) => {
@@ -238,10 +238,10 @@
     const m = model.manifest;
     const leakCount = model.stacks.filter(s => s.leak).length;
     $('#summary').innerHTML = [
-      card('Splunk version (symbols)', $('#version').value || '—'),
+      card('Splunk version (symbols)', $('#version').value || 'none'),
       card('Indexer pid', m.pid, `${m.snapshots.toLocaleString()} snapshots (${m.sampled} sampled)`),
       card('Live heap (first → peak)', `${fmt(model.totals.first)} → ${fmt(model.totals.peak)}`, `peak at snapshot #${m.refSeq}`),
-      card('Leak candidates', String(leakCount), leakCount ? '⚠ monotonic, non-released' : 'none detected'),
+      card('Leak candidates', String(leakCount), leakCount ? 'continuously growing, never released' : 'none detected'),
     ].join('');
     $('#results').style.display = 'block';
 
@@ -260,7 +260,7 @@
         </summary>
         <ol class="frames">${s.frames.map(f => `<li>${escapeHtml(frameLabel(f))}</li>`).join('')}</ol>
       </details>`;
-    }).join('') : '<p class="muted">No monotonic (leaking) stacks detected in this capture.</p>';
+    }).join('') : '<p class="muted">No continuously growing (leaking) stacks were detected in this capture.</p>';
     $('#leaks').innerHTML = leakHtml;
 
     // top stacks
@@ -471,7 +471,7 @@
     const field = $('#pidField'), sel = $('#pidSelect');
     if (model.pids && model.pids.length > 1) {
       sel.innerHTML = model.pids.map(p =>
-        `<option value="${p.pid}" ${p.pid === model.manifest.pid ? 'selected' : ''}>pid ${p.pid} — ${p.snapshots} snapshots</option>`).join('');
+        `<option value="${p.pid}" ${p.pid === model.manifest.pid ? 'selected' : ''}>pid ${p.pid}, ${p.snapshots} snapshots</option>`).join('');
       field.style.display = '';
     } else {
       field.style.display = 'none';
@@ -510,7 +510,7 @@
       const symbols = await getSymbols(version);
       const src = lastSource || await buildSource(fileList, msg => setStatus(msg, true));
       lastSource = src;
-      setStatus('Analysing ' + src.files.length.toLocaleString() + ' heap files …', true);
+      setStatus('Analyzing ' + src.files.length.toLocaleString() + ' heap files …', true);
       const model = await E.analyze({
         files: src.files, readText: src.readText, readHead: src.readHead, symbols,
         pid: pid == null ? null : pid,
@@ -559,7 +559,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initVersions();
     const b = $('#build');
-    if (b) b.textContent = 'UI v8 · ' + versions.length + ' versions loaded';
+    if (b) b.textContent = versions.length + ' symbol versions';
     $('#run').addEventListener('click', () => run());
     $('#pidSelect').addEventListener('change', e => run(+e.target.value));
     $('#version').addEventListener('change', () => { if (lastModel) run(lastModel.manifest.pid); });

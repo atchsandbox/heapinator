@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heapinator — Splunk heap &amp; pstack leak analyzer</title>
-<link rel="stylesheet" href="css/app.css">
+<title>Heapinator | Splunk heap &amp; pstack analyzer</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=9">
+<link rel="stylesheet" href="css/app.css?v=9">
 </head>
 <body>
 <header>
-  <h1>Heapinator 🔥</h1>
-  <p class="sub">Analyse Splunk <code>splunkd</code> jemalloc heap dumps and pstacks entirely in your browser — no upload, no server, no install.</p>
+  <h1>Heapinator</h1>
+  <p class="sub">Analyze Splunk heap dumps and pstack files for memory leaks, directly in your browser. All processing happens on this page: your data stays in memory for this session and is cleared when you close or reload it.</p>
   <nav class="tabs">
     <button id="tabHeap" class="tab active">Heap dumps</button>
     <button id="tabPstack" class="tab">pstack flamegraphs</button>
@@ -20,7 +21,7 @@
   <!-- ============================ HEAP TAB ============================ -->
   <section id="panelHeap">
     <div id="bakeHint" class="hint" style="display:none">
-      No symbol bundles are baked yet. Run <code>bake/bake.py bake &lt;version&gt;</code> to add one.
+      Symbol data is not available for any version yet. Contact the tool maintainer.
     </div>
 
     <div class="toolbar">
@@ -50,13 +51,13 @@
           <input id="folder" type="file" webkitdirectory directory multiple>
           Choose folder
         </label>
-        <button id="run" class="btn primary">Analyse</button>
+        <button id="run" class="btn primary">Analyze</button>
         <button id="stop" class="btn">Stop</button>
         <button id="clear" class="btn">Clear</button>
       </div>
-      <p class="muted small">Recommended: upload the extracted folder, or a <code>.tar</code> / <code>.tar.gz</code> /
-        <code>.tar.xz</code> archive (compression is detected automatically, even if the extension is wrong).
-        Uncompressed <code>.tar</code> is streamed; gzip/xz are decoded twice (summary pass + analysis pass).</p>
+      <p class="muted small">Accepts <code>.tar</code>, <code>.tar.gz</code> and <code>.tar.xz</code> archives, the
+        extracted <code>heap</code> folder, or individual <code>heap_data.*.heap</code> files. Compression is detected
+        automatically. For very large captures, the extracted folder or an uncompressed <code>.tar</code> is fastest.</p>
     </div>
 
     <div id="progressWrap" style="display:none"><div class="progress"><div id="progress"></div></div></div>
@@ -68,7 +69,7 @@
       <h2>Memory growth</h2>
       <div id="chart" class="panel"></div>
 
-      <h2>Leak candidates <span class="muted small">(monotonic, never released)</span></h2>
+      <h2>Leak candidates <span class="muted small">(continuously growing, never released)</span></h2>
       <div id="leaks"></div>
 
       <h2>Top allocation stacks (at peak)</h2>
@@ -79,7 +80,7 @@
         </table>
       </div>
 
-      <h2>Flamegraph <span class="muted small">(live allocations at peak; click a frame)</span>
+      <h2>Flamegraph <span class="muted small">(memory in use at peak; click a frame to inspect)</span>
         <input id="flameSearch" class="search" placeholder="highlight frames…"></h2>
       <div id="flame" class="panel flamewrap"></div>
       <div id="frameDetail" class="framedetail muted">Click a frame for details.</div>
@@ -95,11 +96,10 @@
   <!-- =========================== PSTACK TAB =========================== -->
   <section id="panelPstack" style="display:none">
     <div class="hint">
-      Render a flamegraph from <b>Splunk stack-collector output</b> (<code>stack-*.out</code> /
-      <code>PID…</code>+<code>TID…</code>), <code>pstack</code>/<code>gdb</code>/<code>jstack</code> output, or
-      folded stacks (<code>a;b;c 12</code>). Choose the files, a folder, or the whole
-      <code>.tar</code>/<code>.tar.gz</code>/<code>.tar.xz</code> archive. Pick a Splunk <em>version</em> above to
-      symbolise <code>splunkd</code> frames (mangled names from the dump are shown otherwise).
+      Render a flamegraph from Splunk stack-collector output (<code>stack-*.out</code> files),
+      <code>pstack</code>, <code>gdb</code> or <code>jstack</code> output, or folded stacks. Choose files, a folder, or a
+      <code>.tar</code> / <code>.tar.gz</code> / <code>.tar.xz</code> archive, then select the matching Splunk version so
+      <code>splunkd</code> frames are shown as function names. You can also paste stack text below.
     </div>
     <div class="toolbar">
       <label class="field">
@@ -129,15 +129,15 @@
 </main>
 
 <footer class="muted small">
-  Heapinator · local-only · <span id="build"></span>
+  Heapinator · <span id="build"></span> · your data never leaves this page and is cleared when you close it
 </footer>
 
-<script src="data/manifest.js?v=8"></script>
-<script src="js/vendor/xz-decompress.min.js?v=8"></script>
-<script src="js/engine.js?v=8"></script>
-<script src="js/charts.js?v=8"></script>
-<script src="js/flamegraph.js?v=8"></script>
-<script src="js/pstack.js?v=8"></script>
-<script src="js/ui.js?v=8"></script>
+<script src="data/manifest.js?v=9"></script>
+<script src="js/vendor/xz-decompress.min.js?v=9"></script>
+<script src="js/engine.js?v=9"></script>
+<script src="js/charts.js?v=9"></script>
+<script src="js/flamegraph.js?v=9"></script>
+<script src="js/pstack.js?v=9"></script>
+<script src="js/ui.js?v=9"></script>
 </body>
 </html>

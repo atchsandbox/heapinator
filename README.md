@@ -28,9 +28,13 @@ A recent Chrome, Edge, or Firefox browser. Nothing to install, no account, no pl
      These are your prime suspects.
    - **Top allocation stacks**: the largest holders of memory at peak, each with its full
      call stack and function names.
-   - **Flamegraph**: who is holding memory at peak. Click a frame for details, or type in
-     the search box to highlight matching frames.
-6. Optional: export the results as JSON, or the charts as SVG.
+   - **Flamegraph**: who is holding memory at peak. Click a frame to zoom into it
+     (with a **Reset Zoom** button), hover for full details, or use the **Search** box /
+     the search field to highlight matching frames by regexp.
+6. Optional: export the results as JSON, the charts as SVG, or the flamegraph as an
+   interactive SVG — exported flamegraphs keep click-to-zoom, Reset Zoom, search and
+   hover details when opened in a browser, exactly like Brendan Gregg's flamegraph.pl
+   output.
 
 **Tips**
 
@@ -53,7 +57,8 @@ A recent Chrome, Edge, or Firefox browser. Nothing to install, no account, no pl
    - plain text pasted into the box.
    You can select individual files, a whole folder, or the entire `.tar` / `.tar.gz` /
    `.tar.xz` archive.
-4. Click **Render flamegraph**. Click frames to inspect them, and export as SVG.
+4. Click **Render flamegraph**. Click frames to zoom into them, hover for details, use
+   **Reset Zoom** / **Search** at the top, and export as an interactive SVG.
 
 ## Supported Splunk versions
 

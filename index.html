@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heapinator | Splunk heap &amp; pstack analyzer</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=9">
-<link rel="stylesheet" href="css/app.css?v=9">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=10">
+<link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body>
 <header>
@@ -83,7 +83,7 @@
       <h2>Flamegraph <span class="muted small">(memory in use at peak; click a frame to inspect)</span>
         <input id="flameSearch" class="search" placeholder="highlight frames…"></h2>
       <div id="flame" class="panel flamewrap"></div>
-      <div id="frameDetail" class="framedetail muted">Click a frame for details.</div>
+      <div id="frameDetail" class="framedetail muted">Click a frame to zoom in · Reset Zoom / Search at the top · hover for details.</div>
 
       <div class="actions">
         <button id="exportJson" class="btn">Export JSON</button>
@@ -124,7 +124,7 @@
     <div id="pstackStatus" class="status"></div>
     <div id="pstackSummary" class="cards"></div>
     <div id="pstackFlame" class="panel flamewrap" style="margin-top:12px"></div>
-    <div id="pstackDetail" class="framedetail muted">Click a frame for details.</div>
+    <div id="pstackDetail" class="framedetail muted">Click a frame to zoom in · Reset Zoom / Search at the top · hover for details.</div>
   </section>
 </main>
 
@@ -132,12 +132,13 @@
   Heapinator · <span id="build"></span> · your data never leaves this page and is cleared when you close it
 </footer>
 
-<script src="data/manifest.js?v=9"></script>
-<script src="js/vendor/xz-decompress.min.js?v=9"></script>
-<script src="js/engine.js?v=9"></script>
-<script src="js/charts.js?v=9"></script>
-<script src="js/flamegraph.js?v=9"></script>
-<script src="js/pstack.js?v=9"></script>
-<script src="js/ui.js?v=9"></script>
+<script src="data/manifest.js?v=10"></script>
+<script src="js/vendor/xz-decompress.min.js?v=10"></script>
+<script src="js/vendor/flamegraph-pl-script.js?v=10"></script>
+<script src="js/engine.js?v=10"></script>
+<script src="js/charts.js?v=10"></script>
+<script src="js/flamegraph.js?v=10"></script>
+<script src="js/pstack.js?v=10"></script>
+<script src="js/ui.js?v=10"></script>
 </body>
 </html>

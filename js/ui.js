@@ -280,6 +280,7 @@
     // flamegraph
     const flameStacks = model.flame.map(fs => ({ frames: fs.frames.map(frameLabel), value: fs.value }));
     F.render($('#flame'), flameStacks, {
+      title: `heap-analysis — pid ${model.manifest.pid}`,
       onFrame: f => {
         $('#frameDetail').innerHTML = `<strong>${escapeHtml(f.name)}</strong><br>${fmt(f.value)} (${(100 * f.value / model.totals.peak).toFixed(2)}% of peak live heap)`;
       },
@@ -380,6 +381,8 @@
         card('Unique stacks', String(stacks.length)),
       ].join('');
       F.render($('#pstackFlame'), stacks, {
+        title: 'pstack — thread stacks',
+        formatValue: v => `${v} sample${v === 1 ? '' : 's'}`,
         onFrame: f => {
           $('#pstackDetail').innerHTML = `<strong>${escapeHtml(f.name)}</strong><br>${f.value} sample(s) (${(100 * f.value / total).toFixed(2)}%)`;
         },
@@ -404,7 +407,7 @@
     $('#pstackStatus').textContent = '';
     $('#pstackSummary').innerHTML = '';
     $('#pstackFlame').innerHTML = '';
-    $('#pstackDetail').textContent = 'Click a frame for details.';
+    $('#pstackDetail').textContent = 'Click a frame to zoom in · Reset Zoom / Search at the top · hover for details.';
     $('#pstackText').value = '';
     $('#pstackFiles').value = '';
     $('#pstackFolder').value = '';
@@ -432,7 +435,7 @@
     $('#leaks').innerHTML = '';
     $('#stackTable tbody').innerHTML = '';
     $('#flame').innerHTML = '';
-    $('#frameDetail').textContent = 'Click a frame for details.';
+    $('#frameDetail').textContent = 'Click a frame to zoom in · Reset Zoom / Search at the top · hover for details.';
     $('#progress').style.width = '0%';
     $('#progressWrap').style.display = 'none';
     $('#pidField').style.display = 'none';
@@ -483,8 +486,10 @@
     const query = (q || '').toLowerCase();
     let hits = 0;
     rects.forEach(r => {
-      const t = r.querySelector('title');
-      const name = t ? t.textContent.split('\n')[0] : '';
+      const g = (r.closest && r.closest('g')) || r.parentNode;
+      const t = (g && g.querySelector && g.querySelector('title')) || r.querySelector('title');
+      // title format: "name (value, pct%)" — strip the trailing (…) part
+      const name = t ? t.textContent.replace(/\s*\([^()]*\)\s*$/, '') : '';
       const m = query && name.toLowerCase().includes(query);
       if (m) hits++;
       r.setAttribute('opacity', (!query || m) ? '1' : '0.15');
@@ -548,11 +553,17 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  function downloadSvg(container, name) {
+  function downloadSvg(container, name, interactive) {
     const svg = container.querySelector('svg');
     if (!svg) { setStatus('Nothing to export yet.'); return; }
-    const xml = new XMLSerializer().serializeToString(svg);
-    download(name, '<?xml version="1.0" encoding="UTF-8"?>\n' + xml, 'image/svg+xml');
+    let text;
+    if (interactive && F.exportStandalone) {
+      // standalone flamegraph.pl-style file: click-to-zoom, search, hover details
+      text = F.exportStandalone(svg);
+    } else {
+      text = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+    }
+    download(name, text, 'image/svg+xml');
   }
 
   // ------------------------------------------------------------------ init
@@ -594,8 +605,8 @@
     $('#pstackStop').addEventListener('click', stopPstack);
     $('#pstackClear').addEventListener('click', clearPstack);
     $('#exportChart').addEventListener('click', () => downloadSvg($('#chart'), 'heap-growth.svg'));
-    $('#exportFlame').addEventListener('click', () => downloadSvg($('#flame'), 'heap-flamegraph.svg'));
-    $('#exportPstackFlame').addEventListener('click', () => downloadSvg($('#pstackFlame'), 'pstack-flamegraph.svg'));
+    $('#exportFlame').addEventListener('click', () => downloadSvg($('#flame'), 'heap-flamegraph.svg', true));
+    $('#exportPstackFlame').addEventListener('click', () => downloadSvg($('#pstackFlame'), 'pstack-flamegraph.svg', true));
     $('#pstackFiles').addEventListener('change', () => {
       const files = [...$('#pstackFiles').files];
       const names = files.map(f => f.name).join(' ');
